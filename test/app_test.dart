@@ -177,6 +177,29 @@ void main() {
     expect(find.text('Chair'), findsOneWidget);
   });
 
+  testWidgets('an order whose answer got lost shows up after Cancel', (
+    tester,
+  ) async {
+    await start(tester);
+    await signIn(tester);
+    handler = (request) async {
+      final response = await server.handle(request);
+      return request.method == 'POST'
+          ? throw http.ClientException('Connection closed')
+          : response;
+    };
+    await fillOrder(tester);
+    await tester.tap(find.text('Save'));
+    await pumpFrames(tester);
+    expect(find.textContaining('Check whether this was saved'), findsOneWidget);
+    expect(find.text('Chair'), findsOneWidget, reason: 'only in the form');
+
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.text('Chair'), findsOneWidget);
+  });
+
   testWidgets('the form stays open until the order is saved', (tester) async {
     await start(tester);
     await signIn(tester);

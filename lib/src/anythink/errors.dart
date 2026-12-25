@@ -22,8 +22,8 @@ final class AnythinkOffline extends AnythinkException {
   const AnythinkOffline(Object cause, {this.mayHaveBeenSaved = false})
     : super(
         mayHaveBeenSaved
-            ? 'No answer from the server. This may have been saved, so check '
-                  'before you try again.'
+            ? 'No answer from the server. Check whether this was saved before '
+                  'you try again.'
             : "Can't reach the server. Check your connection and try again.",
         cause,
       );

@@ -152,7 +152,7 @@ void main() {
       expect(client.session.value, isNotNull);
     });
 
-    test("a hotel's Wi-Fi page keeps the user signed in", () async {
+    test('a web page from a proxy keeps the user signed in', () async {
       await signIn();
       expire();
       handler = (_) async => http.Response('<html>Welcome</html>', 200);
@@ -293,7 +293,7 @@ void main() {
     expect(client.session.value, isNotNull);
   });
 
-  test('a write without an answer says it may have been saved', () {
+  test('a write without an answer says so', () {
     fakeAsync((async) {
       start();
       signIn();

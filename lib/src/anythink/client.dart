@@ -308,8 +308,8 @@ class AnythinkClient {
     }
   }
 
-  /// A web page from a hotel's Wi-Fi or a field with a new type should reach
-  /// the app as an error it can show.
+  /// A web page from a proxy or a field with a new type should reach the app as
+  /// an error it can show.
   static T _read<T>(
     http.Response response,
     T Function(Map<String, dynamic> json) convert,

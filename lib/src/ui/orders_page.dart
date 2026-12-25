@@ -66,11 +66,12 @@ class _OrdersPageState extends State<OrdersPage> {
   }
 
   Future<void> _addOrder() async {
-    final created = await showDialog<Order>(
+    await showDialog<void>(
       context: context,
       builder: (_) => NewOrderDialog(client: widget.client),
     );
-    if (created != null && mounted) await _load(1);
+    // After Cancel too: a save that got no answer may have worked.
+    if (mounted) await _load(1);
   }
 
   @override

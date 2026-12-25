@@ -38,13 +38,13 @@ class _NewOrderDialogState extends State<NewOrderDialog> {
       _error = null;
     });
     try {
-      final order = await widget.client.create('orders', {
+      await widget.client.create('orders', {
         'reference': _reference.text.trim(),
         'item': _item.text.trim(),
         'quantity': int.parse(_quantity.text.trim()),
         'total': ?_parseAmount(_total.text),
       }, Order.fromJson);
-      if (mounted) Navigator.pop(context, order);
+      if (mounted) Navigator.pop(context);
     } on AnythinkSignedOut {
       if (mounted) Navigator.pop(context);
     } on AnythinkException catch (error) {
@@ -59,9 +59,9 @@ class _NewOrderDialogState extends State<NewOrderDialog> {
       (value ?? '').trim().isEmpty ? 'Required' : null;
 
   String? _wholeNumber(String? value) =>
-      (int.tryParse((value ?? '').trim()) ?? 0) < 1
-      ? 'Enter a whole number, 1 or more'
-      : null;
+      RegExp(r'^[1-9]\d{0,8}$').hasMatch((value ?? '').trim())
+      ? null
+      : 'Enter a whole number, 1 or more';
 
   String? _amount(String? value) {
     final text = (value ?? '').trim();

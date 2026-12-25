@@ -58,7 +58,7 @@ jobs:
           target: google_apis
           ram-size: 4096M
           disable-animations: true
-          script: bash tool/device_test.sh emulator-5554
+          script: bash tool/android_test.sh emulator-5554
 
   ios:
     runs-on: macos-latest
@@ -75,8 +75,7 @@ jobs:
       - name: Start an iPhone simulator
         run: |
           device=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
-          xcrun simctl boot "$device"
-          xcrun simctl bootstatus "$device"
+          xcrun simctl bootstatus "$device" -b > /dev/null
           echo "DEVICE=$device" >> "$GITHUB_ENV"
       - name: Sign in on the simulator with the live project
-        run: bash tool/device_test.sh "$DEVICE"
+        run: bash tool/ios_test.sh "$DEVICE"

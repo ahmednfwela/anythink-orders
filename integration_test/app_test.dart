@@ -11,7 +11,12 @@ const _password = String.fromEnvironment('LIVE_PASSWORD');
 /// Runs on a phone or simulator, with the real Keychain or Keystore and the
 /// live project.
 void main() {
-  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  // A simulator can turn on accessibility after the test starts. The test
+  // framework reports that as a leak, so keep it off.
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized()
+          .platformDispatcher
+          .semanticsEnabledTestValue =
+      false;
 
   AnythinkClient newClient() => AnythinkClient(
     apiUrl: Uri.parse('https://api.uk01-lon.anythink.cloud'),

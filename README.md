@@ -29,7 +29,7 @@ The app uses my free project. Create an account, open the link in the confirmati
 
 **Storing the session.** It belongs in the Keychain or behind the Android Keystore. It should be readable after the first unlock, so a push can wake the app, and it shouldn't be copied to a new phone. The app must still start when it can't be read. iOS also keeps Keychain entries after an uninstall, which this app doesn't handle yet.
 
-**Errors.** An error can be plain text, JSON in a few shapes, or empty. Hotel Wi-Fi can answer 200 with a web page. The app gets one sealed type with a message it can show and the original error for logs.
+**Errors.** An error can be plain text, JSON in a few shapes, or empty. A proxy in between can answer 200 with a web page. The app gets one sealed type with a message it can show and the original error for logs.
 
 **Writes without an answer.** If the connection drops during a `POST`, the record may already exist. The app says so instead of asking the user to try again. I found no idempotency key for records in the docs. With one, a package could retry safely.
 
@@ -42,12 +42,13 @@ State management, routing and the sign-in screen should stay in the app. The pac
 I haven't built these. The details come from the docs.
 
 - **Apple and Google sign-in:** swap the identity token for a session. Apple only sends the user's name the first time, so the package has to pass it on.
-- **Push:** register again when the token changes, and remove the device at sign-out. Otherwise the next person to sign in on that phone gets a 409.
+- **Push:** register again when the token changes, and report taps on action buttons. At sign-out, delete the FCM token on the phone. Otherwise the next person to sign in there gets a 409, and only an administrator can remove the old device.
+- **Magic links:** open the link in the app and finish signing in. I found the email template in the docs, but no endpoint.
 - **Files:** upload with progress, up to 50 MB, and follow the one-minute redirect for private downloads.
 - **Subscriptions:** send the StoreKit transaction to Anythink, then answer one question: does this user have access? That has to check `matched_known_plan` as well as `has_access`.
 - **Rate limits:** wait `retry_after` seconds after a 429.
 
-This is how I'd like it to look. The names come from the docs and the TypeScript SDK.
+This is how I'd like it to look. Most names come from the docs and the TypeScript SDK.
 
 ```dart
 final anythink = Anythink(
@@ -74,7 +75,7 @@ Creating the entity in the dashboard gave me its endpoints straight away. Row-le
 
 ## Tests
 
-`flutter test` runs 39 tests against a fake server that follows the token rules in the docs. Three more use the live project when you give them two confirmed accounts:
+`flutter test` runs 40 tests against a fake server that follows the token rules in the docs. Three more use the live project when you give them two confirmed accounts:
 
 ```bash
 LIVE_ALICE=email:password LIVE_BOB=email:password flutter test test/live_test.dart
@@ -82,7 +83,7 @@ LIVE_ALICE=email:password LIVE_BOB=email:password flutter test test/live_test.da
 
 They check that Bob can't see Alice's order, that five calls at once on an expired session all succeed, and that a wrong password gives a readable message.
 
-On every push, [CI](.github/workflows/ci.yml) runs all of them. It also signs in to the live project on an Android 15 emulator and an iPhone simulator, starts the app again and checks that the user is still signed in.
+On every push, [CI](.github/workflows/ci.yml) runs all of them. It also signs in to the live project on an Android 15 emulator and an iPhone simulator, then rebuilds the app from the saved session and checks that the user is still signed in.
 
 ## Use your own project
 
